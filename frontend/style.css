@@ -1,0 +1,70 @@
+/* Apply the dark background to the whole page */
+body {
+    background-color: #202124;
+    color: #e8eaed;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height: 100vh;
+    margin: 0;
+    padding-top: 15%;
+    /* Pushes the content down like in the browser */
+}
+
+/* Constrain the width of the content */
+.error-container {
+    max-width: 600px;
+    padding: 20px;
+}
+
+.icon-container {
+    margin-bottom: 24px;
+}
+
+/* Main heading styling */
+h1 {
+    font-size: 24px;
+    font-weight: 500;
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+/* Subtext styling */
+p {
+    font-size: 15px;
+    color: #9aa0a6;
+    margin-top: 0;
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+strong {
+    color: #e8eaed;
+    font-weight: normal;
+}
+
+/* Smaller, spaced out error code text */
+.error-code {
+    font-size: 12px;
+    margin-top: 16px;
+    margin-bottom: 40px;
+}
+
+/* Chrome's signature blue pill button */
+.reload-btn {
+    background-color: #8ab4f8;
+    color: #202124;
+    border: none;
+    border-radius: 18px;
+    padding: 8px 24px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+/* Hover effect for the button */
+.reload-btn:hover {
+    background-color: #aecbfa;
+}

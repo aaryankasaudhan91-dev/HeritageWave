@@ -4,14 +4,15 @@ import { getAuth, GoogleAuthProvider } from "firebase/auth";
 
 // TODO: Replace this object with your actual config from the Firebase Console!
 const firebaseConfig = {
-    apiKey: "AIzaSyBVOENlnKCC-6UrG4DA8PuHdhZ_CW-GquA",
-    authDomain: "test-2-b5230.firebaseapp.com",
-    projectId: "test-2-b5230",
-    storageBucket: "test-2-b5230.firebasestorage.app",
-    messagingSenderId: "370337487842",
-    appId: "1:370337487842:web:68adf785c01df8e69337bb",
-    measurementId: "G-K4SW8W4VEB"
+    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+    appId: import.meta.env.VITE_FIREBASE_APP_ID,
+    measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
 };
+
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);

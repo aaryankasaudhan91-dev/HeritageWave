@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { auth } from './firebase'; 
+import { auth } from './firebase';
 import { AnimatePresence, motion } from 'framer-motion';
 
 // Components
+import SplashScreen from './components/SplashScreen';
 import Home from './components/Home';
 import Auth from './components/Auth';
 import Dashboard from './components/Dashboard';
@@ -29,7 +30,16 @@ const PageTransition = ({ children }) => (
 function AppContent() {
   const [activeUser, setActiveUser] = useState(null);
   const [isAuthChecking, setIsAuthChecking] = useState(true);
+  const [showSplash, setShowSplash] = useState(true);
   const location = useLocation(); // Needed for AnimatePresence
+
+  useEffect(() => {
+    // Hide splash screen after 2 seconds
+    const splashTimer = setTimeout(() => {
+      setShowSplash(false);
+    }, 2000);
+    return () => clearTimeout(splashTimer);
+  }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -67,12 +77,8 @@ function AppContent() {
     });
   };
 
-  if (isAuthChecking) {
-    return (
-      <div className="auth-split-layout" style={{ justifyContent: 'center', alignItems: 'center' }}>
-        <h2 className="brand-logo pulse-glow">HeritageWeave</h2>
-      </div>
-    );
+  if (isAuthChecking || showSplash) {
+    return <SplashScreen />;
   }
 
   return (
@@ -83,7 +89,7 @@ function AppContent() {
         <div className="nav-center">
           <Link to="/" className={`nav-link ${location.pathname === '/' ? 'active' : ''}`}>Home</Link>
           <Link to="/about" className={`nav-link ${location.pathname === '/about' ? 'active' : ''}`}>About Us</Link>
-          
+
           {activeUser && (
             <>
               <Link to="/dashboard" className={`nav-link ${location.pathname === '/dashboard' ? 'active' : ''}`}>Dashboard</Link>
@@ -118,11 +124,11 @@ function AppContent() {
             {/* PUBLIC ROUTES */}
             <Route path="/" element={<PageTransition><Home /></PageTransition>} />
             <Route path="/about" element={<PageTransition><About /></PageTransition>} />
-            
+
             {/* AUTH ROUTE */}
             <Route path="/auth" element={
-              activeUser && !activeUser.isDemo 
-                ? <Navigate to="/dashboard" /> 
+              activeUser && !activeUser.isDemo
+                ? <Navigate to="/dashboard" />
                 : <PageTransition><Auth onDemoLogin={handleDemoLogin} /></PageTransition>
             } />
 

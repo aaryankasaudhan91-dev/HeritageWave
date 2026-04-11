@@ -33,7 +33,7 @@ generations_collection = db.generations
 class PromptRequest(BaseModel):
     prompt: str
 
-model = genai.GenerativeModel('gemini-3.0-flash')
+model = genai.GenerativeModel('gemini-2.5-pro')
 
 def culturally_arbitrate_prompt(user_prompt: str) -> str:
     system_instruction = """

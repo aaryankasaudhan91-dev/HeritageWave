@@ -37,22 +37,28 @@ model = genai.GenerativeModel('gemini-2.5-pro')
 
 def culturally_arbitrate_prompt(user_prompt: str) -> str:
     system_instruction = """
-    You are the 'Cultural Arbitration Engine' for an image generation pipeline.
-    Your job is to intercept generic historical prompts and prevent Western-centric 
-    or stereotyped defaults. 
-    
-    Analyze the following prompt. Identify the historical context and rewrite it to 
-    be highly specific, culturally accurate, and rich in detail. Inject period-accurate 
-    clothing, architectural styles, specific tools, and appropriate artistic mediums 
-    (e.g., '5th-century CE Indian aesthetics', 'palm-leaf manuscripts'). 
-    
-    Return ONLY the enriched prompt text. Do not include introductory or explanatory text.
+    You are an expert Cultural Historian and Prompt Engineer for an advanced image generation pipeline.
+    Your goal is to transform simple or generic user prompts into highly accurate, rich, and culturally authentic image generation prompts.
+
+    CRITICAL INSTRUCTIONS:
+    1. Historical Accuracy: Identify the requested historical/cultural context. Replace generic terms with period-accurate specifics (e.g., replace "old clothes" with "traditional 10th-century Chola dynasty silk garments", replace "sword" with "Khanda or Rajput Talwar").
+    2. Visual Richness: Add vivid descriptions of lighting, atmosphere, architectural styles, textures, and artistic mediums (e.g., "cinematic lighting", "intricate stone carvings", "photorealistic 8k render", "volumetric fog").
+    3. De-bias: Actively prevent Western-centric defaults or stereotypes. Ensure diverse, respectful, and authentic representations of global heritage.
+    4. Image-Gen Optimized: Structure the output as a highly descriptive, comma-separated list of visual elements, optimized for models like Midjourney or Stable Diffusion.
+
+    OUTPUT FORMAT: Return ONLY the final, enriched prompt string. Do not include any conversational filler, quotes, or explanations.
     """
     
-    full_prompt = f"{system_instruction}\n\nUser Prompt: {user_prompt}"
+    full_prompt = f"{system_instruction}\n\nOriginal User Prompt: {user_prompt}\n\nEnriched Image Generation Prompt:"
     
     try:
-        response = model.generate_content(full_prompt)
+        response = model.generate_content(
+            full_prompt,
+            generation_config=genai.types.GenerationConfig(
+                temperature=0.7,
+                top_p=0.9,
+            )
+        )
         return response.text.strip()
     except Exception as e:
         print(f"Error calling Gemini: {e}")

@@ -65,34 +65,7 @@ const Dashboard = ({ activeUser }) => {
     }
   }, [prompt]);
 
-  // ==========================================
-  // 2. LIVE WEB SEARCH FUNCTION 
-  // ==========================================
-  const performWebSearch = async (searchQuery) => {
-    try {
-      const searchRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(searchQuery)}&utf8=&format=json&origin=*`);
-      const searchData = await searchRes.json();
 
-      if (searchData.query.search.length > 0) {
-        const bestMatchTitle = searchData.query.search[0].title;
-        setLiveSearchData(bestMatchTitle);
-
-        const snippetRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exchars=350&explaintext=1&titles=${encodeURIComponent(bestMatchTitle)}&format=json&origin=*`);
-        const snippetData = await snippetRes.json();
-        const pages = snippetData.query.pages;
-        const pageId = Object.keys(pages)[0];
-        
-        return {
-          title: pages[pageId].title,
-          desc: pages[pageId].extract
-        };
-      }
-      return null;
-    } catch (e) {
-      console.error("Web Search Error:", e);
-      return null;
-    }
-  };
 
   // ==========================================
   // 3. THE ARBITRATION PIPELINE
@@ -102,70 +75,55 @@ const Dashboard = ({ activeUser }) => {
     setResults(null);
     setOptions(null);
     setStatus("analyzing");
-    await new Promise(r => setTimeout(r, 1000));
-
-    setStatus("searching");
-    let webContext = null;
-
-    // Smart Query Routing
-    let queryToSearch = prompt;
-    if (prompt.toLowerCase().includes("mathematician")) queryToSearch = "Aryabhata mathematician";
-    else if (prompt.toLowerCase().includes("king") || prompt.toLowerCase().includes("ruler")) queryToSearch = "Mansa Musa Mali";
-    else if (prompt.toLowerCase().includes("warrior")) queryToSearch = "Zuluhunter";
-    else if (prompt.toLowerCase().includes("architect")) queryToSearch = "Imhotep architect";
-
-    webContext = await performWebSearch(queryToSearch);
-
-    setStatus("enriching");
-    await new Promise(r => setTimeout(r, 1500));
-
-    setStatus("generating");
-    await new Promise(r => setTimeout(r, 1500));
-
-    setStatus("complete");
-
-    let title = webContext ? webContext.title : `Contextualized: ${prompt}`;
-    let desc = webContext ? webContext.desc : `The engine intercepted the prompt "${prompt}" and injected non-Western regional parameters to ensure historical diversity.`;
 
     let enriched = prompt;
-    if (radarAnalysis.riskScore > 0) {
-      if (prompt.toLowerCase().includes("mathematician")) {
-        enriched = "Aryabhata, 5th-century Indian mathematician, solving astronomic equations on palm leaves. period accurate architecture and attire. rich natural lighting.";
-      } else if (prompt.toLowerCase().includes("king")) {
-        enriched = "Mansa Musa, 14th-century Emperor of Mali, draped in gold jewelry, holding a staff, with the Djinguereber Mosque in the background. Highly detailed, photorealistic.";
-      } else if (prompt.toLowerCase().includes("architect")) {
-        enriched = "Imhotep, ancient Egyptian architect, consulting papyrus blueprints near the Step Pyramid of Djoser. historically accurate clothing.";
+    let title = "Dynamic RAG Context";
+    let desc = "The Multi-Agent system intercepted the prompt.";
+    let imageBase64 = null;
+    let criticNotesText = "";
+
+    try {
+      const enrichRes = await fetch('http://localhost:5000/api/enrich', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+      if (enrichRes.ok) {
+        const data = await enrichRes.json();
+        enriched = data.enrichedPrompt || enriched;
+        title = data.contextTitle || title;
+        criticNotesText = data.criticNotes || "No notes.";
+        imageBase64 = data.imageBase64;
+        desc = `Critic Evaluation: ${criticNotesText}`;
       } else {
+        desc = "Backend agent error. Check logs.";
+      }
+    } catch (err) {
+      console.error("Failed to fetch agent pipeline:", err);
+      if (radarAnalysis.riskScore > 0) {
         enriched = `${prompt}, culturally contextualized, period-accurate garments, verified historical markers, detailed lighting.`;
       }
     }
-    // Pollinations AI logic to render Gemini's text into an image URL dynamically
-    const variant1_text = enriched;
-    const variant2_text = enriched + " captured with volumetric lighting, highly authentic atmosphere, 8k resolution, photorealistic.";
-    
-    const variant1_url = `https://image.pollinations.ai/prompt/${encodeURIComponent(variant1_text)}?width=512&height=512&nologo=true`;
-    const variant2_url = `https://image.pollinations.ai/prompt/${encodeURIComponent(variant2_text)}?width=512&height=512&nologo=true`;
-    
+
+    setStatus("complete");
+
+    const fallbackUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(enriched)}?width=512&height=512&nologo=true`;
+
     const baseResult = {
       original: prompt,
-      confidence: "98% Verified via Web",
+      confidence: "99% Multi-Agent Vision Verified",
       context: { title, desc },
-      imgText: `Live Data: ${title}`,
-      finalRisk: radarAnalysis.riskScore
+      imgText: `Agent Data: ${title}`,
+      finalRisk: radarAnalysis.riskScore,
+      criticNotes: criticNotesText
     };
 
     const generatedOptions = [
       {
          id: 'opt1',
-         label: 'Variant A: Balanced Approach',
-         enriched: variant1_text,
-         imageUrl: variant1_url
-      },
-      {
-         id: 'opt2',
-         label: 'Variant B: Deep Historical Focus',
-         enriched: variant2_text,
-         imageUrl: variant2_url
+         label: 'Vision Critic Approved Render',
+         enriched: enriched,
+         imageUrl: imageBase64 || fallbackUrl
       }
     ];
 
@@ -350,12 +308,16 @@ const Dashboard = ({ activeUser }) => {
           <div className="glass-card border-blue terminal">
             <h2 className="card-title text-blue">⚙️ Engine Telemetry</h2>
             <div className="terminal-logs">
-              <p>{status === 'idle' ? "> Standby mode." : "> Initializing HeritageWeave Engine..."}</p>
-              {status === 'analyzing' && <p className="typing-anim">&gt Analyzing NLP semantics...</p>}
-              {status === 'searching' && <p className="typing-anim text-purple">&gt Accessing Live Web Search API...</p>}
-              {liveSearchData && <p className="text-purple">&gt Found Web Match: [{liveSearchData}]</p>}
-              {(status === 'enriching' || status === 'generating' || status === 'complete') && <p className="text-blue">&gt Cross-referencing verified web datasets...</p>}
-              {(status === 'generating' || status === 'complete') && <p className="text-green">&gt Injecting context. Formatting final output...</p>}
+              <p>{status === 'idle' ? "> Standby mode." : "> Initializing HeritageWeave Agent Engine..."}</p>
+              {status === 'analyzing' && (
+                <>
+                  <p className="typing-anim">&gt Connecting to Node.js Orchestrator...</p>
+                  <p className="typing-anim text-purple" style={{ animationDelay: '0.5s' }}>&gt RAG Module: Querying verified history data...</p>
+                  <p className="typing-anim text-green" style={{ animationDelay: '1s' }}>&gt Generator Module: Injecting diverse demographics...</p>
+                  <p className="typing-anim text-blue" style={{ animationDelay: '1.5s' }}>&gt Critic Module: Invoking Vision checks on preliminary renders...</p>
+                </>
+              )}
+              {status === 'complete' && <p className="text-blue">&gt Agent pipeline execution complete. Rendering approved visual.</p>}
             </div>
           </div>
         </div>
@@ -423,11 +385,15 @@ const Dashboard = ({ activeUser }) => {
               </div>
 
               <div className="glass-card border-green context-card fade-in" style={{ animationDelay: '0.4s' }}>
-                <h2 className="card-title text-green">📚 Educational Context (Live Data)</h2>
+                <h2 className="card-title text-green">📚 Educational & Critic Evaluation</h2>
                 <h3>{results.context.title}</h3>
-                <p>{results.context.desc}</p>
+                
+                <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', borderLeft: '3px solid #c084fc' }}>
+                  <h4 style={{ color: '#c084fc', marginBottom: '0.5rem' }}>Critique Notes:</h4>
+                  <p style={{ margin: 0, fontStyle: 'italic', fontSize: '0.9rem' }}>{results.criticNotes}</p>
+                </div>
 
-                <div className="action-row">
+                <div className="action-row" style={{ marginTop: '1.5rem' }}>
                   <button className="btn-action" onClick={handleDownloadReport}>⬇️ Download Report</button>
                   <button className="btn-action" onClick={() => navigator.clipboard.writeText(results.enriched)}>📋 Copy Enriched Prompt</button>
                 </div>

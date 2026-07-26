@@ -551,12 +551,6 @@ We welcome contributions to help build a more culturally accurate AI ecosystem!
 
 ---
 
-## 📄 License
-
-Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for more information.
-
----
-
 ## 🙏 Acknowledgements
 
 - [Google Gemini](https://ai.google.dev/) — Powering the Generator & Critic AI agents

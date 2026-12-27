@@ -58,11 +58,10 @@ const Profile = ({ activeUser }) => {
   };
 
   // Stats calculation based on real data
-  const userStats = { 
-    generations: generationHistory.length || 142, 
-    biases: generationHistory.filter(h => h.riskScore > 0).length || 87, 
-    accuracy: generationHistory.length === 0 ? 0 : Math.round(((generationHistory.length - generationHistory.filter(h => h.riskScore > 50).length) / generationHistory.length) * 100), 
-    downloads: 45 
+  const userStats = {
+    generations: generationHistory.length,
+    biases: generationHistory.filter(h => h.riskScore > 0).length,
+    accuracy: generationHistory.length === 0 ? null : Math.round(((generationHistory.length - generationHistory.filter(h => h.riskScore > 50).length) / generationHistory.length) * 100)
   };
 
   const tabVariants = {
@@ -142,11 +141,7 @@ const Profile = ({ activeUser }) => {
                 </div>
                 <div className="stat-card border-green">
                   <span className="stat-label">Accuracy Score</span>
-                  <h2 className="stat-value text-green">{userStats.accuracy || 96}%</h2>
-                </div>
-                <div className="stat-card border-purple">
-                  <span className="stat-label">Downloads</span>
-                  <h2 className="stat-value text-purple">{userStats.downloads}</h2>
+                  <h2 className="stat-value text-green">{userStats.accuracy === null ? '—' : `${userStats.accuracy}%`}</h2>
                 </div>
               </div>
 

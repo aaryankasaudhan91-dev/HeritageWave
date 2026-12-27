@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { jsPDF } from 'jspdf';
+import { API_URL } from '../api';
 
 const Dashboard = ({ activeUser }) => {
   const [prompt, setPrompt] = useState("");
@@ -83,7 +84,7 @@ const Dashboard = ({ activeUser }) => {
     let criticNotesText = "";
 
     try {
-      const enrichRes = await fetch('http://localhost:5000/api/enrich', {
+      const enrichRes = await fetch(`${API_URL}/api/enrich`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt })
@@ -148,7 +149,7 @@ const Dashboard = ({ activeUser }) => {
     // 🔥 SAVE TO MONGODB 🔥
     try {
       const userEmailToSave = activeUser?.email || "demo@user.com";
-      await fetch('http://localhost:5000/api/history', {
+      await fetch(`${API_URL}/api/history`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

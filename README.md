@@ -370,6 +370,7 @@ Navigate to **http://localhost:5173** in your browser. You can either:
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase messaging sender ID | ✅ |
 | `VITE_FIREBASE_APP_ID` | Firebase app ID | ✅ |
 | `VITE_FIREBASE_MEASUREMENT_ID` | Firebase analytics measurement ID | ⚡ Optional |
+| `VITE_API_URL` | Backend API base URL (defaults to `http://localhost:5000`) | ⚡ Optional |
 
 ---
 

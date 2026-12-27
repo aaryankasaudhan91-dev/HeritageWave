@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { API_URL } from '../api';
 
 const Profile = ({ activeUser }) => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -20,7 +21,7 @@ const Profile = ({ activeUser }) => {
     const fetchHistory = async () => {
       try {
         const emailToFetch = activeUser?.email || "demo@user.com";
-        const res = await fetch(`http://localhost:5000/api/history/${emailToFetch}`);
+        const res = await fetch(`${API_URL}/api/history/${emailToFetch}`);
         if (res.ok) {
           const data = await res.json();
           setGenerationHistory(data);

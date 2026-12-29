@@ -261,9 +261,9 @@ const Dashboard = ({ activeUser }) => {
               rows={3}
             />
             <div className="quick-tags">
-              <span className="tag" onClick={() => setPrompt("An ancient architect")}>An ancient architect</span>
-              <span className="tag" onClick={() => setPrompt("A 14th-century Mali Emperor")}>Contextualized King</span>
-              <span className="tag" onClick={() => setPrompt("Fierce warrior")}>Fierce warrior</span>
+              <button type="button" className="tag" aria-label="Use example prompt: An ancient architect" onClick={() => setPrompt("An ancient architect")}>An ancient architect</button>
+              <button type="button" className="tag" aria-label="Use example prompt: A 14th-century Mali Emperor" onClick={() => setPrompt("A 14th-century Mali Emperor")}>Contextualized King</button>
+              <button type="button" className="tag" aria-label="Use example prompt: Fierce warrior" onClick={() => setPrompt("Fierce warrior")}>Fierce warrior</button>
             </div>
             <button
               className={`btn-generate ${status !== 'idle' && status !== 'complete' ? 'loading' : ''}`}
@@ -432,8 +432,9 @@ const Dashboard = ({ activeUser }) => {
         .prompt-input { width: 100%; background: rgba(15, 23, 42, 0.8); border: 1px solid #334155; border-radius: 8px; color: white; padding: 1rem; font-size: 1.1rem; resize: none; margin-bottom: 1rem; }
         .prompt-input:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2); }
         .quick-tags { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-        .tag { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
+        .tag { appearance: none; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: inherit; font: inherit; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
         .tag:hover { background: rgba(79, 70, 229, 0.2); border-color: #4f46e5; }
+        .tag:focus-visible { outline: 3px solid #c084fc; outline-offset: 3px; }
         .btn-generate { width: 100%; padding: 1rem; border-radius: 8px; font-weight: bold; font-size: 1.1rem; background: #4f46e5; color: white; border: none; cursor: pointer; transition: 0.2s; }
         .btn-generate:hover:not(:disabled) { background: #4338ca; box-shadow: 0 0 15px rgba(79, 70, 229, 0.5); }
         .btn-generate:disabled { background: #334155; cursor: not-allowed; color: #94a3b8; }
